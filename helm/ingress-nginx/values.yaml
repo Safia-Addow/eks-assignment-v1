@@ -1,0 +1,13 @@
+controller:
+  replicaCount: 2
+
+  service:
+    type: LoadBalancer
+
+  ingressClassResource:
+    name: nginx
+    enabled: true
+    default: true
+
+  metrics:
+    enabled: true

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: eks-assignment-app
+description: Helm chart for the EKS assignment application
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

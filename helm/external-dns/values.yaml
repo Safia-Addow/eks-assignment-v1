@@ -1,0 +1,18 @@
+provider:
+  name: aws
+
+aws:
+  region: eu-west-2
+
+sources:
+  - ingress
+
+policy: sync
+
+registry: txt
+
+txtOwnerId: eks-assignment-v1
+
+serviceAccount:
+  create: true
+  name: external-dns
