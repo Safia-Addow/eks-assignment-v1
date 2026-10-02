@@ -3,11 +3,11 @@ name: Build and Push Image
 on:
   pull_request:
     branches:
-      - master
+      - main
 
   push:
     branches:
-      - master
+      - main
 
 permissions:
   contents: read
@@ -47,7 +47,7 @@ jobs:
 
     needs: docker-build-scan
 
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     permissions:
       contents: read
@@ -61,7 +61,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-region: ${{ env.AWS_REGION }}
-          role-to-assume: ${{ secrets.AWS_ECR_ROLE_ARN }}
+          role-to-assume: ${{ vars.AWS_ECR_ROLE_ARN }}
 
       - name: Login to Amazon ECR
         id: login-ecr
