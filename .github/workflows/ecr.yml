@@ -1,4 +1,3 @@
-
 name: Build and Push Image
 
 on:
@@ -20,11 +19,12 @@ jobs:
 docker-build-scan:
 name: Build and Scan Docker Image
 runs-on: ubuntu-latest
-steps:
-- name: Checkout
-uses: actions/checkout@v4
 
 ```
+steps:
+  - name: Checkout
+    uses: actions/checkout@v4
+
   - name: Build Docker Image
     working-directory: app
     run: docker build -t eks-assignment-app:${{ github.sha }} .
@@ -44,14 +44,16 @@ name: Push Image to ECR
 runs-on: ubuntu-latest
 needs: docker-build-scan
 if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-permissions:
-contents: read
-id-token: write
-steps:
-- name: Checkout
-uses: actions/checkout@v4
 
 ```
+permissions:
+  contents: read
+  id-token: write
+
+steps:
+  - name: Checkout
+    uses: actions/checkout@v4
+
   - name: Debug AWS Role
     run: echo "AWS role ARN: ${{ vars.AWS_ECR_ROLE_ARN }}"
 
@@ -73,5 +75,5 @@ uses: actions/checkout@v4
     run: docker push ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
 
   - name: Output Image URI
-    run: echo "${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}"
+    run: echo "${{ steps.login-ecr.outputs.registry
 ```
