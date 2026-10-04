@@ -54,6 +54,15 @@ jobs:
       - name: Debug AWS Role
         run: echo "AWS role ARN:${{ vars.AWS_ECR_ROLE_ARN }}"
 
+      - name: Debug GitHub Context
+        run: |
+          echo "Repository: ${{ github.repository }}"
+          echo "Repository ID: ${{ github.repository_id }}"
+          echo "Owner ID: ${{ github.repository_owner_id }}"
+          echo "Ref: ${{ github.ref }}"
+          echo "Event: ${{ github.event_name }}"
+          echo "Role ARN: ${{ vars.AWS_ECR_ROLE_ARN }}"
+
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
