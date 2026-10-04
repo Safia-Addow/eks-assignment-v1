@@ -13,7 +13,7 @@ variable "github_repository" {
 variable "github_branch" {
   description = "GitHub branch allowed to assume the deployment roles"
   type        = string
-  default     = "master"
+  default     = "main"
 }
 
 variable "aws_account_id" {

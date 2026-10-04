@@ -114,8 +114,8 @@ module "github_actions" {
   source = "../../modules/github-actions"
 
   project_name      = "eks-assignment-v1"
-  github_repository = "Safia-Addow/eks/eks-assignment-v1"
-  github_branch     = "master"
+  github_repository = "Safia-Addow/eks-assignment-v1"
+  github_branch     = "main"
   aws_account_id    = "940848997729"
   aws_region        = var.aws_region
 
