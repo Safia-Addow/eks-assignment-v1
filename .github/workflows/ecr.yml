@@ -14,140 +14,62 @@ permissions:
 env:
   AWS_REGION: eu-west-2
   ECR_REPOSITORY: eks-assignment-v1
-jobs:
-docker-build-scan:
-name: Build and Scan Docker Image
-runs-on: ubuntu-latest
-
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
-
-  - name: Build Docker Image
-    working-directory: app
-    run: docker build -t eks-assignment-app:${{ github.sha }} .
-
-  - name: Run Trivy Scan
-    uses: aquasecurity/trivy-action@v0.36.0
-    with:
-      image-ref: eks-assignment-app:${{ github.sha }}
-      format: table
-      exit-code: 1
-      ignore-unfixed: true
-      severity: CRITICAL,HIGH
-
-push-to-ecr:
-name: Push Image to ECR
-runs-on: ubuntu-latest
-needs: docker-build-scan
-if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-
-permissions:
-  contents: read
-  id-token: write
-
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
-
-  - name: Debug AWS Role
-    run: echo "AWS role ARN:${{ vars.AWS_ECR_ROLE_ARN }}"
-
-  - name: Configure AWS Credentials
-    uses: aws-actions/configure-aws-credentials@v4
-    with:
-      aws-region: ${{ env.AWS_REGION }}
-      role-to-assume: ${{ vars.AWS_ECR_ROLE_ARN }}
-
-  - name: Login to Amazon ECR
-    id: login-ecr
-    uses: aws-actions/amazon-ecr-login@v2
-
-  - name: Build Docker Image
-    working-directory: app
-    run: docker build -t ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }} .
-
-  - name: Push Docker Image
-    run: docker push ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
-
-  - name: Output Image URI
-    run: echo "${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}"
-name: Build and Push Image
-
-on:
-pull_request:
-branches:
-- main
-push:
-branches:
-- main
-
-permissions:
-contents: read
-
-env:
-AWS_REGION: eu-west-2
-ECR_REPOSITORY: eks-assignment-app
 
 jobs:
-docker-build-scan:
-name: Build and Scan Docker Image
-runs-on: ubuntu-latest
+  docker-build-scan:
+    name: Build and Scan Docker Image
+    runs-on: ubuntu-latest
 
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+      - name: Build Docker Image
+        working-directory: app
+        run: docker build -t eks-assignment-app:${{ github.sha }} .
 
-  - name: Build Docker Image
-    working-directory: app
-    run: docker build -t eks-assignment-app:${{ github.sha }} .
+      - name: Run Trivy Scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: eks-assignment-app:${{ github.sha }}
+          format: table
+          exit-code: 1
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
 
-  - name: Run Trivy Scan
-    uses: aquasecurity/trivy-action@v0.36.0
-    with:
-      image-ref: eks-assignment-app:${{ github.sha }}
-      format: table
-      exit-code: 1
-      ignore-unfixed: true
-      severity: CRITICAL,HIGH
+  push-to-ecr:
+    name: Push Image to ECR
+    runs-on: ubuntu-latest
+    needs: docker-build-scan
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
+    permissions:
+      contents: read
+      id-token: write
 
-push-to-ecr:
-name: Push Image to ECR
-runs-on: ubuntu-latest
-needs: docker-build-scan
-if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
+      - name: Debug AWS Role
+        run: echo "AWS role ARN:${{ vars.AWS_ECR_ROLE_ARN }}"
 
-permissions:
-  contents: read
-  id-token: write
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_ECR_ROLE_ARN }}
 
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
 
-  - name: Debug AWS Role
-    run: echo "AWS role ARN:${{ vars.AWS_ECR_ROLE_ARN }}"
+      - name: Build Docker Image
+        working-directory: app
+        run: docker build -t ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }} .
 
-  - name: Configure AWS Credentials
-    uses: aws-actions/configure-aws-credentials@v4
-    with:
-      aws-region: ${{ env.AWS_REGION }}
-      role-to-assume: ${{ vars.AWS_ECR_ROLE_ARN }}
+      - name: Push Docker Image
+        run: docker push ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
 
-  - name: Login to Amazon ECR
-    id: login-ecr
-    uses: aws-actions/amazon-ecr-login@v2
-
-  - name: Build Docker Image
-    working-directory: app
-    run: docker build -t ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }} .
-
-  - name: Push Docker Image
-    run: docker push ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
-
-  - name: Output Image URI
-    run: echo "${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}"
-
+      - name: Output Image URI
+        run: echo "${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}"
