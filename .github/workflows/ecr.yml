@@ -52,7 +52,7 @@ steps:
     uses: actions/checkout@v4
 
   - name: Debug AWS Role
-    run: echo "AWS role ARN: ${{ vars.AWS_ECR_ROLE_ARN }}"
+    run: echo "AWS role ARN:${{ vars.AWS_ECR_ROLE_ARN }}"
 
   - name: Configure AWS Credentials
     uses: aws-actions/configure-aws-credentials@v4
@@ -73,4 +73,3 @@ steps:
 
   - name: Output Image URI
     run: echo "${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}"
-    
