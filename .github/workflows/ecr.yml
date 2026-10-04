@@ -1,20 +1,19 @@
 name: Build and Push Image
 
 on:
-pull_request:
-branches:
-- main
-push:
-branches:
-- main
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
 
 permissions:
-contents: read
+  contents: read
 
 env:
-AWS_REGION: eu-west-2
-ECR_REPOSITORY: eks-assignment-v1
-
+  AWS_REGION: eu-west-2
+  ECR_REPOSITORY: eks-assignment-v1
 jobs:
 docker-build-scan:
 name: Build and Scan Docker Image
