@@ -47,7 +47,7 @@ resource "aws_iam_role" "terraform" {
           }
 
           StringLike = {
-            "token.actions.githubusercontent.com:sub" = "repo:${var.github_repository}:ref:refs/heads/${var.github_branch}"
+            "token.actions.githubusercontent.com:sub" = "repo:Safia-Addow@122935768/eks-assignment-v1@1400550516:ref:refs/heads/main"
           }
         }
       }
@@ -230,7 +230,7 @@ resource "aws_iam_role" "ecr" {
           }
 
           StringLike = {
-            "token.actions.githubusercontent.com:sub" = "repo:${var.github_repository}:ref:refs/heads/${var.github_branch}"
+            "token.actions.githubusercontent.com:sub" = "repo:Safia-Addow@122935768/eks-assignment-v1@1400550516:ref:refs/heads/main"
           }
         }
       }
