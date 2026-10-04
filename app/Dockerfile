@@ -13,6 +13,8 @@ COPY style/ ./style/
 # Stage 2: NGINX runtime
 FROM nginx:alpine
 
+RUN apk upgrade --no-cache
+
 # Create a dedicated non-root user
 RUN addgroup -S appgroup && \
     adduser -S appuser -G appgroup
