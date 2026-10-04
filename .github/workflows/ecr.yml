@@ -13,7 +13,7 @@ permissions:
 
 env:
   AWS_REGION: eu-west-2
-  ECR_REPOSITORY: eks-assignment
+  ECR_REPOSITORY: eks-assignment-app
 
 jobs:
   docker-build-scan:
