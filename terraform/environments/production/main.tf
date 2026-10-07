@@ -94,7 +94,7 @@ module "eks" {
   external_dns_role_arn = module.iam.external_dns_role_arn
 
   node_group_name = "production-nodes"
-  instance_types  = ["t3.medium"]
+  instance_types  = ["t3.small"]
   capacity_type   = "ON_DEMAND"
 
   desired_size = 2
