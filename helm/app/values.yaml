@@ -1,8 +1,8 @@
 replicaCount: 2
 
 image:
-  repository: ""
-  tag: "latest"
+  repository: "940848997729.dkr.ecr.eu-west-2.amazonaws.com/eks-assignment-app"
+  tag: "c904059da2686a414cafe6bcffd65b65930d95ad"
   pullPolicy: IfNotPresent
 
 service:
@@ -13,9 +13,9 @@ service:
 ingress:
   enabled: true
   className: nginx
-  host: ""
+  host: "app.eks.safiaaddow.uk"
   tls:
-    enabled: false
+    enabled: true
     secretName: eks-assignment-app-tls
 
 resources:
