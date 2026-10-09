@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: eks-assignment-app
+  namespace: argocd
+
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/Safia-Addow/eks-assignment-v1.git
+    targetRevision: main
+    path: helm/app
+    helm:
+      releaseName: eks-assignment-app
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: app
