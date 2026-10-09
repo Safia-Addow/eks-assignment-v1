@@ -18,3 +18,8 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: app
+  
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
