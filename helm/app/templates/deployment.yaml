@@ -6,6 +6,11 @@ metadata:
     {{- include "eks-assignment-app.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       {{- include "eks-assignment-app.selectorLabels" . | nindent 6 }}
