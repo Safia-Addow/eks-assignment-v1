@@ -89,9 +89,10 @@ module "eks" {
   vpc_id             = module.vpc.vpc_id
   private_subnet_ids = module.vpc.private_subnet_ids
 
-  cluster_role_arn      = module.iam.eks_cluster_role_arn
-  node_role_arn         = module.iam.eks_node_role_arn
-  external_dns_role_arn = module.iam.external_dns_role_arn
+  cluster_role_arn        = module.iam.eks_cluster_role_arn
+  node_role_arn           = module.iam.eks_node_role_arn
+  external_dns_role_arn   = module.iam.external_dns_role_arn
+  github_actions_role_arn = "arn:aws:iam::940848997729:role/eks-assignment-v1-github-terraform-role"
 
   node_group_name = "production-nodes"
   instance_types  = ["t3.small"]

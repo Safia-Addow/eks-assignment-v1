@@ -1,19 +1,36 @@
-name: Terraform
+
+name: Terraform and Argo CD Deployment
 
 on:
   pull_request:
     branches:
-      - master
+      - main
+    paths:
+      - "terraform/**"
+      - ".github/workflows/terraform.yaml"
 
-  push:
-    branches:
-      - master
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Choose plan or deploy"
+        required: true
+        type: choice
+        options:
+          - plan
+          - deploy
+        default: plan
 
 permissions:
   contents: read
 
 env:
   AWS_REGION: eu-west-2
+  CLUSTER_NAME: eks-assignment-v1-production
+  TF_WORKING_DIR: terraform/environments/production
+
+concurrency:
+  group: production-infrastructure
+  cancel-in-progress: false
 
 jobs:
   terraform-check:
@@ -28,15 +45,14 @@ jobs:
         uses: hashicorp/setup-terraform@v3
 
       - name: Terraform Format Check
-        working-directory: terraform/environments/production
-        run: terraform fmt -check -recursive
+        run: terraform fmt -check -recursive terraform/
 
       - name: Terraform Init
-        working-directory: terraform/environments/production
-        run: terraform init
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform init -backend=false -input=false
 
       - name: Terraform Validate
-        working-directory: terraform/environments/production
+        working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform validate
 
   checkov:
@@ -58,12 +74,11 @@ jobs:
   terraform-plan:
     name: Terraform Plan
     runs-on: ubuntu-latest
-
     needs:
       - terraform-check
       - checkov
 
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'workflow_dispatch'
 
     permissions:
       contents: read
@@ -83,9 +98,94 @@ jobs:
           role-to-assume: ${{ secrets.AWS_TERRAFORM_ROLE_ARN }}
 
       - name: Terraform Init
-        working-directory: terraform/environments/production
-        run: terraform init
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform init -input=false
 
       - name: Terraform Plan
-        working-directory: terraform/environments/production
-        run: terraform plan
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform plan -input=false -out=tfplan
+
+      - name: Show Terraform Plan
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform show -no-color tfplan
+
+      - name: Upload Terraform Plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-plan
+          path: terraform/environments/production/tfplan
+          retention-days: 1
+
+  terraform-apply:
+    name: Terraform Apply and Install Argo CD
+    runs-on: ubuntu-latest
+    needs: terraform-plan
+
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.action == 'deploy'
+
+    environment:
+      name: production
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ secrets.AWS_TERRAFORM_ROLE_ARN }}
+
+      - name: Terraform Init
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform init -input=false
+
+      - name: Download Terraform Plan
+        uses: actions/download-artifact@v4
+        with:
+          name: terraform-plan
+          path: terraform/environments/production
+
+      - name: Terraform Apply
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform apply -input=false tfplan
+
+      - name: Configure kubectl for EKS
+        run: |
+          aws eks update-kubeconfig \
+            --region "$AWS_REGION" \
+            --name "$CLUSTER_NAME"
+
+      - name: Verify EKS Access
+        run: kubectl get nodes
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+
+      - name: Add Argo CD Helm Repository
+        run: |
+          helm repo add argo https://argoproj.github.io/argo-helm
+          helm repo update
+
+      - name: Install Argo CD
+        run: |
+          helm upgrade --install argocd argo/argo-cd \
+            --namespace argocd \
+            --create-namespace \
+            --wait \
+            --timeout 15m
+
+      - name: Verify Argo CD
+        run: |
+          kubectl get pods -n argocd
+          kubectl rollout status \
+            deployment/argocd-server \
+            -n argocd \
+            --timeout=300s

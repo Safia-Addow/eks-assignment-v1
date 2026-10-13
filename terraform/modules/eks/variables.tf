@@ -98,3 +98,7 @@ variable "external_dns_role_arn" {
   description = "ARN of the IAM role used by ExternalDNS"
   type        = string
 }
+variable "github_actions_role_arn" {
+  description = "IAM role ARN used by GitHub Actions to deploy infrastructure and Argo CD"
+  type        = string
+}

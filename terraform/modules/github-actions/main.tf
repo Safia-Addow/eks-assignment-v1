@@ -47,7 +47,10 @@ resource "aws_iam_role" "terraform" {
           }
 
           StringLike = {
-            "token.actions.githubusercontent.com:sub" = "repo:${var.github_repository}:ref:refs/heads/${var.github_branch}"
+            "token.actions.githubusercontent.com:sub" = [
+              "repo:${var.github_repository}:ref:refs/heads/${var.github_branch}",
+              "repo:${var.github_repository}:environment:production"
+            ]
           }
         }
       }
@@ -148,6 +151,29 @@ resource "aws_iam_role_policy" "terraform_infrastructure" {
 
         Resource = "*"
       },
+
+      {
+        Effect = "Allow"
+
+        Action = [
+          "iam:PassRole"
+        ]
+
+        Resource = [
+          "arn:aws:iam::940848997729:role/eks-assignment-v1-eks-cluster-role",
+          "arn:aws:iam::940848997729:role/eks-assignment-v1-eks-node-role"
+        ]
+
+        Condition = {
+          StringEquals = {
+            "iam:PassedToService" = [
+              "eks.amazonaws.com",
+              "ec2.amazonaws.com"
+            ]
+          }
+        }
+      },
+
       {
         Effect = "Allow"
 
