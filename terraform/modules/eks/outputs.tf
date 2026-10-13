@@ -18,16 +18,6 @@ output "cluster_certificate_authority_data" {
   value       = aws_eks_cluster.this.certificate_authority[0].data
 }
 
-output "cluster_security_group_id" {
-  description = "Security group ID for the EKS control plane"
-  value       = aws_security_group.cluster.id
-}
-
-output "node_security_group_id" {
-  description = "Security group ID for the EKS worker nodes"
-  value       = aws_security_group.nodes.id
-}
-
 output "node_group_name" {
   description = "Name of the EKS managed node group"
   value       = aws_eks_node_group.this.node_group_name
