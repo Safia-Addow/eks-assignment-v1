@@ -27,6 +27,7 @@ resource "aws_security_group" "nodes" {
 # EKS control plane -> worker nodes
 # Kubelet API traffic
 resource "aws_security_group_rule" "cluster_to_nodes_kubelet" {
+  description              = "Allow EKS control plane to reach worker kubelets"
   type                     = "egress"
   security_group_id        = aws_security_group.cluster.id
   source_security_group_id = aws_security_group.nodes.id
@@ -38,6 +39,7 @@ resource "aws_security_group_rule" "cluster_to_nodes_kubelet" {
 # EKS control plane -> internet
 # Required for webhooks/OIDC endpoints
 resource "aws_security_group_rule" "cluster_to_internet_https" {
+  description       = "Allow EKS control plane outbound HTTPS"
   type              = "egress"
   security_group_id = aws_security_group.cluster.id
   from_port         = 443
@@ -49,6 +51,7 @@ resource "aws_security_group_rule" "cluster_to_internet_https" {
 # Worker nodes -> EKS control plane
 # Kubernetes API server
 resource "aws_security_group_rule" "nodes_to_cluster_api" {
+  description              = "Allow worker nodes to reach Kubernetes API"
   type                     = "egress"
   security_group_id        = aws_security_group.nodes.id
   source_security_group_id = aws_security_group.cluster.id
@@ -60,6 +63,7 @@ resource "aws_security_group_rule" "nodes_to_cluster_api" {
 # EKS control plane -> worker nodes
 # Kubernetes API server access to kubelets
 resource "aws_security_group_rule" "nodes_from_cluster_kubelet" {
+  description              = "Allow control plane access to worker kubelets"
   type                     = "ingress"
   security_group_id        = aws_security_group.nodes.id
   source_security_group_id = aws_security_group.cluster.id
@@ -71,6 +75,7 @@ resource "aws_security_group_rule" "nodes_from_cluster_kubelet" {
 # Worker nodes -> EKS control plane
 # Kubernetes API server
 resource "aws_security_group_rule" "cluster_ingress_from_nodes" {
+  description              = "Allow worker nodes to reach Kubernetes API"
   type                     = "ingress"
   security_group_id        = aws_security_group.cluster.id
   source_security_group_id = aws_security_group.nodes.id
@@ -81,6 +86,7 @@ resource "aws_security_group_rule" "cluster_ingress_from_nodes" {
 
 # Worker node -> worker node communication
 resource "aws_security_group_rule" "nodes_to_nodes" {
+  description              = "Allow communication between worker nodes"
   type                     = "ingress"
   security_group_id        = aws_security_group.nodes.id
   source_security_group_id = aws_security_group.nodes.id
@@ -92,6 +98,7 @@ resource "aws_security_group_rule" "nodes_to_nodes" {
 # Worker nodes -> internet
 # Required for ECR, AWS APIs, updates, etc.
 resource "aws_security_group_rule" "nodes_egress" {
+  description       = "Allow worker nodes outbound internet access"
   type              = "egress"
   security_group_id = aws_security_group.nodes.id
   from_port         = 0
