@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: "940848997729.dkr.ecr.eu-west-2.amazonaws.com/eks-assignment-app"
-  tag: "c2f1eaa2fafd1b4fc363c2b3a6b0a3e98fc2f492"
+  tag: "0d3f7e07d4db0c0b4b8289a65c583e8503f73661"
   pullPolicy: IfNotPresent
 
 service:
