@@ -1,6 +1,7 @@
 
 resource "aws_eks_cluster" "this" {
   #checkov:skip=CKV_AWS_339:EKS 1.36 confirmed in STANDARD_SUPPORT in eu-west-2 via AWS CLI.
+  #checkov:skip=CKV_AWS_58:EKS 1.36 automatically encrypts Kubernetes secrets at rest by default.
   name                      = var.cluster_name
   role_arn                  = var.cluster_role_arn
   version                   = var.cluster_version
