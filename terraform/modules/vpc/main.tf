@@ -9,7 +9,18 @@ resource "aws_vpc" "this" {
     ManagedBy   = "Terraform"
   }
 }
+# Restrict the VPC default security group.
+resource "aws_default_security_group" "this" {
+  vpc_id = aws_vpc.this.id
 
+  ingress = []
+  egress  = []
+
+  tags = {
+    Name      = "${var.project_name}-default-sg"
+    ManagedBy = "Terraform"
+  }
+}
 # -------------------------
 # Internet Gateway
 # -------------------------
