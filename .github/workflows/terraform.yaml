@@ -12,13 +12,14 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "Choose plan or deploy"
+        description: "Choose checks only, plan, or deploy"
         required: true
         type: choice
         options:
+          - check
           - plan
           - deploy
-        default: plan
+        default: check
 
 permissions:
   contents: read
@@ -78,7 +79,7 @@ jobs:
       - terraform-check
       - checkov
 
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && (inputs.action == 'plan' || inputs.action == 'deploy')
 
     permissions:
       contents: read
@@ -177,6 +178,7 @@ jobs:
       - name: Install Argo CD
         run: |
           helm upgrade --install argocd argo/argo-cd \
+            --values helm/argocd/values.yaml \
             --namespace argocd \
             --create-namespace \
             --wait \
@@ -189,3 +191,78 @@ jobs:
             deployment/argocd-server \
             -n argocd \
             --timeout=300s
+
+      - name: Configure Argo CD Private Repository
+        env:
+          ARGOCD_REPO_SSH_KEY: ${{ secrets.ARGOCD_REPO_SSH_KEY }}
+        run: |
+          kubectl create secret generic argocd-private-repo \
+            --namespace argocd \
+            --from-literal=type=git \
+            --from-literal=url=git@github.com:Safia-Addow/eks-assignment-v1.git \
+            --from-literal=sshPrivateKey="$ARGOCD_REPO_SSH_KEY" \
+            --dry-run=client -o yaml \
+            |  kubectl label --local -f - argocd.argoproj.io/secret-type=repository -o yaml \
+            | kubectl apply --server-side -f -
+      - name: Install ExternalDNS
+        run: |
+          helm repo add external-dns https://kubernetes-sigs.github.io/external-dns/
+          helm repo update
+          helm upgrade --install external-dns external-dns/external-dns \
+            --namespace external-dns \
+            --create-namespace \
+            --values helm/external-dns/values.yaml \
+            --wait \
+            --timeout 10m
+
+      - name: Install ingress-nginx
+        run: |
+          helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+          helm repo update
+          helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx \
+            --namespace ingress-nginx \
+            --create-namespace \
+            --values helm/ingress-nginx/values.yaml \
+            --wait \
+            --timeout 15m
+
+      - name: Install cert-manager
+        run: |
+          helm repo add jetstack https://charts.jetstack.io
+          helm repo update
+          helm upgrade --install cert-manager jetstack/cert-manager \
+            --namespace cert-manager \
+            --create-namespace \
+            --values helm/cert-manager/values.yaml \
+            --wait \
+            --timeout 15m
+
+      - name: Configure Let's Encrypt ClusterIssuer
+        run: |
+          kubectl apply -f kubernetes/cert-manager/clusterissuer-prod.yaml
+
+      - name: Create Grafana Credentials
+        env:
+          GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+        run: |
+          kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create secret generic grafana-admin-credentials \
+            --namespace monitoring \
+            --from-literal=admin-user=admin \
+            --from-literal=admin-password="$GRAFANA_ADMIN_PASSWORD" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Install Prometheus and Grafana
+        run: |
+          helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+          helm repo update
+          helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+            --namespace monitoring \
+            --create-namespace \
+            --values helm/monitoring/values.yaml \
+            --wait \
+            --timeout 20m
+
+      - name: Register Argo CD Application
+        run: |
+          kubectl apply -f kubernetes/argocd/application.yaml
