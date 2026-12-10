@@ -1,5 +1,7 @@
 
 resource "aws_eks_cluster" "this" {
+  #checkov:skip=CKV_AWS_38:Public EKS endpoint required for GitHub-hosted runners with changing outbound IPs; authentication and EKS access controls remain enforced. Accepted risk for low-cost assignment.
+  #checkov:skip=CKV_AWS_39:Public endpoint required by GitHub-hosted Argo CD deployment; private endpoint remains enabled.
   #checkov:skip=CKV_AWS_339:EKS 1.36 confirmed in STANDARD_SUPPORT in eu-west-2 via AWS CLI.
   #checkov:skip=CKV_AWS_58:EKS 1.36 automatically encrypts Kubernetes secrets at rest by default.
   name                      = var.cluster_name

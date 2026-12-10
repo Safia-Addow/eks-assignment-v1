@@ -99,17 +99,18 @@ resource "aws_iam_role_policy" "external_dns" {
         Effect = "Allow"
 
         Action = [
-          "route53:ChangeResourceRecordSets"
+          "route53:ChangeResourceRecordSets",
+          "route53:ListResourceRecordSets"
         ]
 
-        Resource = "arn:aws:route53:::hostedzone/*"
+        Resource = "arn:aws:route53:::hostedzone/Z06575771QMJATZVHKMYK"
       },
       {
         Effect = "Allow"
 
         Action = [
           "route53:ListHostedZones",
-          "route53:ListResourceRecordSets"
+          "route53:ListHostedZonesByName"
         ]
 
         Resource = "*"
